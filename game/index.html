@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Sproutfall Tactics — stand in the sun to charge, or shade your bloom and starve</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Verdana,Geneva,sans-serif}
+body{background:linear-gradient(180deg,#bfe8ff,#fff6d8 55%,#dff3c2);color:#17351f;overflow:hidden}
+#app{width:1280px;height:800px;margin:0 auto;position:relative;padding:10px 14px}
+header{display:flex;align-items:center;gap:14px;height:58px}
+h1{font-size:27px;letter-spacing:.5px;color:#14532d;text-shadow:0 2px #fff}
+h1 span{color:#d97706}
+#roundBanner{font-size:30px;font-weight:900;background:#14532d;color:#fef9c3;padding:6px 16px;border-radius:14px;box-shadow:0 4px 0 #052e16}
+#objective{font-size:15px;font-weight:700;background:#ffffffcc;border:2px solid #86c06c;border-radius:12px;padding:7px 12px;flex:1}
+button{cursor:pointer;border:0;border-radius:12px;padding:10px 16px;font-weight:900;font-size:15px;background:#fff;color:#14532d;box-shadow:0 3px 0 #9db89a}
+button:hover{filter:brightness(1.06)}button:disabled{opacity:.45;cursor:default}
+#endTurn{background:#f59e0b;color:#fff;font-size:18px;box-shadow:0 4px 0 #92400e;padding:12px 20px}
+main{display:flex;gap:14px}
+#boardWrap{position:relative;width:846px;height:658px;background:#7c4a21;border-radius:20px;padding:9px;box-shadow:0 10px 30px #0003}
+#board{position:relative;width:828px;height:640px;border-radius:14px;overflow:hidden;background:#a7d97c}
+.tile{position:absolute;width:92px;height:91.4px;border:1px solid #ffffff55}
+.tile.soil{background:linear-gradient(145deg,#b9e28d,#8fce62)}
+.tile.soil.alt{background:linear-gradient(145deg,#a8d97a,#7fc254)}
+.tile.pot{background:radial-gradient(circle at 50% 42%,#e07840 0 26px,#b45309 27px 34px,#8fce62 35px)}
+.tile.thorn{background:linear-gradient(145deg,#5da24a,#3f7d33)}
+.tile.water{background:linear-gradient(160deg,#7dd3fc,#38bdf8)}
+.tile.sprout{background:linear-gradient(145deg,#bbf7d0,#86efac)}
+.tile.vine{background:linear-gradient(145deg,#166534,#14532d)}
+.tile .deco{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:34px;pointer-events:none}
+#sunbeam{position:absolute;top:0;height:100%;width:184px;background:linear-gradient(90deg,#f59e0b55,#fde047cc 20%,#fef08aee 50%,#fde047cc 80%,#f59e0b55);border-left:3px dashed #f59e0b;border-right:3px dashed #f59e0b;transition:left .8s ease;pointer-events:none;z-index:6}
+#sunArrow{position:absolute;top:6px;z-index:7;background:#f59e0b;color:#fff;font-weight:900;border-radius:999px;padding:3px 10px;font-size:14px;transition:left .8s ease;pointer-events:none;box-shadow:0 2px 6px #0004}
+.hl{position:absolute;width:92px;height:91.4px;z-index:5;pointer-events:none;border-radius:10px}
+.hl.move{background:#38bdf866;box-shadow:inset 0 0 0 3px #0284c7}
+.hl.atk{background:#ef444466;box-shadow:inset 0 0 0 3px #dc2626}
+.hl.waterT{background:#22c55e66;box-shadow:inset 0 0 0 3px #15803d}
+.hl.cursor{box-shadow:inset 0 0 0 4px #fff}
+.unit{position:absolute;width:92px;height:91.4px;z-index:10;transition:left .45s ease,top .45s ease;pointer-events:none;text-align:center}
+.unit .body{width:78px;height:74px;margin:8px auto 0;filter:drop-shadow(0 5px 3px #0005)}
+.unit.done{filter:grayscale(.65);opacity:.72}
+.unit.sel .body{animation:bob .55s infinite alternate ease-in-out}
+@keyframes bob{from{transform:translateY(0) scale(1)}to{transform:translateY(-7px) scale(1.05)}}
+.unit.hit .body{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px) rotate(-4deg)}60%{transform:translateX(6px) rotate(4deg)}}
+.hp{position:absolute;left:8px;right:8px;bottom:3px;height:11px;background:#0008;border-radius:99px;overflow:hidden;border:1px solid #fff}
+.hp i{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#a3e635)}
+.unit.enemy .hp i{background:linear-gradient(90deg,#ef4444,#f97316)}
+.hp b{position:absolute;inset:-2px 0;color:#fff;font-size:10px;text-shadow:0 1px 2px #000}
+.charge{position:absolute;top:0;right:4px;background:#f59e0b;color:#fff;border-radius:99px;font-size:12px;font-weight:900;padding:2px 7px;border:2px solid #fff}
+.intent{position:absolute;top:-4px;left:2px;background:#dc2626;color:#fff;border-radius:99px;font-size:13px;font-weight:900;padding:2px 8px;border:2px solid #fff;z-index:12}
+#bloom{position:absolute;width:92px;height:91.4px;z-index:9;text-align:center;pointer-events:none}
+#bloom .body{width:88px;height:84px;margin:0 auto;filter:drop-shadow(0 6px 4px #0005);animation:bob 1.2s infinite alternate ease-in-out}
+.dmg{position:absolute;z-index:30;font-size:30px;font-weight:900;color:#dc2626;text-shadow:0 2px #fff,0 3px 4px #0006;animation:rise 1s forwards;pointer-events:none}
+.dmg.heal{color:#16a34a}.dmg.sun{color:#d97706}
+@keyframes rise{to{transform:translateY(-48px);opacity:0}}
+.leaf{position:absolute;z-index:29;width:12px;height:8px;background:#22c55e;border-radius:99px 0;pointer-events:none;animation:leaf .9s forwards}
+@keyframes leaf{to{transform:translate(var(--dx),var(--dy)) rotate(320deg);opacity:0}}
+aside{width:392px;display:flex;flex-direction:column;gap:10px}
+.card{background:#ffffffdd;border:3px solid #86c06c;border-radius:18px;padding:12px 14px;box-shadow:0 5px 14px #0002}
+#selName{font-size:23px;font-weight:900;color:#14532d}
+#selInfo{font-size:14px;line-height:1.45;margin-top:3px}
+#forecast{font-size:20px;font-weight:900;color:#b91c1c;min-height:30px}
+#forecast small{display:block;font-size:13px;color:#444;font-weight:700}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.actions button{font-size:15px;padding:12px 6px}
+#btnAtk{background:#dc2626;color:#fff}#btnSkill{background:#7c3aed;color:#fff}#btnWater{background:#0284c7;color:#fff}#btnWait{background:#e7e5e4}
+#log{flex:1;font-size:13.5px;line-height:1.5;overflow:hidden}
+#log b{color:#b45309}
+footer{height:26px;display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:800;color:#365314;padding-top:5px}
+.overlay{position:absolute;inset:0;background:#14532dcc;z-index:50;display:flex;align-items:center;justify-content:center}
+.panel{background:#fffbeb;border-radius:24px;padding:26px 32px;width:1020px;box-shadow:0 20px 60px #0008;text-align:center}
+.panel h2{font-size:42px;color:#14532d}.panel p{font-size:17px;margin:8px 0 16px;line-height:1.45}
+.missions{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:14px 0}
+.mission{background:#dcfce7;border:3px solid #22c55e;border-radius:16px;padding:14px 8px;cursor:pointer}
+.mission:hover{background:#bbf7d0}.mission b{font-size:16px;display:block}.mission span{font-size:12.5px;display:block;margin-top:5px;line-height:1.35}
+.stars{color:#f59e0b;font-size:20px;letter-spacing:2px}
+.roster{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.heroCard{background:#fff;border:2px solid #d6d3d1;border-radius:16px;padding:10px;font-size:13px;line-height:1.4}
+.heroCard .body{width:70px;height:64px;margin:0 auto}
+.bigStars{font-size:64px;color:#f59e0b;letter-spacing:10px}
+.hidden{display:none!important}
+#toast{position:absolute;left:50%;top:86px;transform:translateX(-50%);z-index:40;background:#14532d;color:#fef9c3;font-size:34px;font-weight:900;padding:12px 34px;border-radius:18px;box-shadow:0 8px 24px #0006;pointer-events:none}
+</style></head><body>
+<div id="app">
+<header><h1>SPROUT<span>FALL</span> TACTICS</h1><div id="roundBanner">ROUND 1</div>
+<div id="objective">Defeat every pest!</div>
+<button id="btnMissions">Missions</button><button id="btnSound">Sound: On</button>
+<button id="endTurn">END TURN ▶</button></header>
+<main>
+<div id="boardWrap"><div id="board"></div></div>
+<aside>
+<div class="card"><div id="selName">Pick a gardener</div><div id="selInfo">Click a hero, walk the blue tiles, then strike the red ones. Stand in the golden sunbeam to charge skills and heal — pests scorch in it. Water soil to grow a vine wall.</div>
+<div id="forecast"></div></div>
+<div class="actions">
+<button id="btnAtk">⚔ Attack</button><button id="btnSkill">✦ Skill</button>
+<button id="btnWater">💧 Water → Vine</button><button id="btnUndo">↩ Undo move</button>
+<button id="btnWait">Wait</button><button id="btnRestart">Restart mission</button>
+</div>
+<div class="card" id="log"></div>
+</aside></main>
+<footer><span id="counts"></span><span>Sunbeam moves each round → chase it · Red ! = pest intent · Thorn cover −1 dmg · Deterministic: forecast never lies</span></footer>
+<div id="toast" class="hidden"></div>
+<div id="overlay" class="overlay hidden"></div>
+</div>
+<script src="src/heroes-pests-missions.js"></script>
+<script src="src/sunbeam-vine-rules.js"></script>
+<script src="src/pest-intent-ai.js"></script>
+<script src="src/board-forecast-ui.js"></script>
+</body></html>
