@@ -17,14 +17,14 @@ main{display:flex;gap:14px}
 #boardWrap{position:relative;width:846px;height:658px;background:#7c4a21;border-radius:20px;padding:9px;box-shadow:0 10px 30px #0003}
 #board{position:relative;width:828px;height:640px;border-radius:14px;overflow:hidden;background:#a7d97c}
 .tile{position:absolute;width:92px;height:91.4px;border:1px solid #ffffff55}
-.tile.soil{background:linear-gradient(145deg,#b9e28d,#8fce62)}
+.tile.soil{background:radial-gradient(circle at 25% 30%,#d9f99d55 0 8px,transparent 9px),radial-gradient(circle at 75% 70%,#65a30d33 0 10px,transparent 11px),linear-gradient(145deg,#b9e28d,#8fce62)}
 .tile.soil.alt{background:linear-gradient(145deg,#a8d97a,#7fc254)}
 .tile.pot{background:radial-gradient(circle at 50% 42%,#e07840 0 26px,#b45309 27px 34px,#8fce62 35px)}
-.tile.thorn{background:linear-gradient(145deg,#5da24a,#3f7d33)}
-.tile.water{background:linear-gradient(160deg,#7dd3fc,#38bdf8)}
+.tile.thorn{background:radial-gradient(circle at 50% 45%,#86efac66,transparent 55%),linear-gradient(145deg,#5da24a,#2f6b2a);box-shadow:inset 0 0 0 3px #14532d55}
+.tile.water{background:repeating-linear-gradient(165deg,#bae6fd 0 10px,#38bdf8 11px 22px)}
 .tile.sprout{background:linear-gradient(145deg,#bbf7d0,#86efac)}
 .tile.vine{background:linear-gradient(145deg,#166534,#14532d)}
-.tile .deco{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:34px;pointer-events:none}
+.tile .deco{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:42px;pointer-events:none;filter:drop-shadow(0 5px 3px #0005)}
 #sunbeam{position:absolute;top:0;height:100%;width:184px;background:linear-gradient(90deg,#f59e0b55,#fde047cc 20%,#fef08aee 50%,#fde047cc 80%,#f59e0b55);border-left:3px dashed #f59e0b;border-right:3px dashed #f59e0b;transition:left .8s ease;pointer-events:none;z-index:6}
 #sunArrow{position:absolute;top:6px;z-index:7;background:#f59e0b;color:#fff;font-weight:900;border-radius:999px;padding:3px 10px;font-size:14px;transition:left .8s ease;pointer-events:none;box-shadow:0 2px 6px #0004}
 .hl{position:absolute;width:92px;height:91.4px;z-index:5;pointer-events:none;border-radius:10px}
@@ -33,7 +33,7 @@ main{display:flex;gap:14px}
 .hl.waterT{background:#22c55e66;box-shadow:inset 0 0 0 3px #15803d}
 .hl.cursor{box-shadow:inset 0 0 0 4px #fff}
 .unit{position:absolute;width:92px;height:91.4px;z-index:10;transition:left .45s ease,top .45s ease;pointer-events:none;text-align:center}
-.unit .body{width:78px;height:74px;margin:8px auto 0;filter:drop-shadow(0 5px 3px #0005)}
+.unit .body{width:88px;height:84px;margin:1px auto 0;filter:drop-shadow(0 8px 4px #0006)} .unit:before{content:"";position:absolute;left:14px;right:14px;bottom:10px;height:14px;background:#14532d55;border-radius:50%;filter:blur(2px)}
 .unit.done{filter:grayscale(.65);opacity:.72}
 .unit.sel .body{animation:bob .55s infinite alternate ease-in-out}
 @keyframes bob{from{transform:translateY(0) scale(1)}to{transform:translateY(-7px) scale(1.05)}}
@@ -46,7 +46,7 @@ main{display:flex;gap:14px}
 .charge{position:absolute;top:0;right:4px;background:#f59e0b;color:#fff;border-radius:99px;font-size:12px;font-weight:900;padding:2px 7px;border:2px solid #fff}
 .intent{position:absolute;top:-4px;left:2px;background:#dc2626;color:#fff;border-radius:99px;font-size:13px;font-weight:900;padding:2px 8px;border:2px solid #fff;z-index:12}
 #bloom{position:absolute;width:92px;height:91.4px;z-index:9;text-align:center;pointer-events:none}
-#bloom .body{width:88px;height:84px;margin:0 auto;filter:drop-shadow(0 6px 4px #0005);animation:bob 1.2s infinite alternate ease-in-out}
+#bloom .body{width:92px;height:88px;margin:0 auto;filter:drop-shadow(0 6px 4px #0005);animation:bob 1.2s infinite alternate ease-in-out}
 .dmg{position:absolute;z-index:30;font-size:30px;font-weight:900;color:#dc2626;text-shadow:0 2px #fff,0 3px 4px #0006;animation:rise 1s forwards;pointer-events:none}
 .dmg.heal{color:#16a34a}.dmg.sun{color:#d97706}
 @keyframes rise{to{transform:translateY(-48px);opacity:0}}
@@ -56,12 +56,18 @@ aside{width:392px;display:flex;flex-direction:column;gap:10px}
 .card{background:#ffffffdd;border:3px solid #86c06c;border-radius:18px;padding:12px 14px;box-shadow:0 5px 14px #0002}
 #selName{font-size:23px;font-weight:900;color:#14532d}
 #selInfo{font-size:14px;line-height:1.45;margin-top:3px}
-#forecast{font-size:20px;font-weight:900;color:#b91c1c;min-height:30px}
+#forecast{font-size:19px;font-weight:900;color:#b91c1c;min-height:52px;background:#fef2f2;border:2px solid #fecaca;border-radius:12px;padding:7px 10px;margin-top:8px} #forecast:empty{display:none} .lethal{background:#dc2626;color:#fff;border-radius:8px;padding:2px 8px}
 #forecast small{display:block;font-size:13px;color:#444;font-weight:700}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.actions button{font-size:15px;padding:12px 6px}
+.actions button{font-size:15px;padding:9px 6px}
 #btnAtk{background:#dc2626;color:#fff}#btnSkill{background:#7c3aed;color:#fff}#btnWater{background:#0284c7;color:#fff}#btnWait{background:#e7e5e4}
-#log{flex:1;font-size:13.5px;line-height:1.5;overflow:hidden}
+#log{flex:1;font-size:13px;line-height:1.45;overflow:hidden;display:flex;flex-direction:column;gap:8px}
+.panelTitle{font-size:12px;font-weight:900;letter-spacing:1px;color:#166534}
+#turnOrder{display:flex;flex-wrap:wrap;gap:5px}.chip{border-radius:999px;padding:3px 7px;font-size:11.5px;font-weight:900;background:#dcfce7;border:2px solid #22c55e}.chip.pest{background:#fee2e2;border-color:#ef4444}.chip.done{opacity:.45}.chip.sel{outline:3px solid #f59e0b}
+#objectiveBar{height:14px;background:#e7e5e4;border-radius:99px;overflow:hidden;border:1px solid #a8a29e}#objectiveBar i{display:block;height:100%;background:linear-gradient(90deg,#f59e0b,#22c55e)}
+#logLines{border-top:2px dashed #bbf7d0;padding-top:7px}
+.miniMap{display:grid;grid-template-columns:repeat(9,34px);gap:2px;justify-content:center;margin:12px auto}.miniMap i{height:26px;border-radius:5px;background:#a7d97c}.miniMap .P{background:#b45309}.miniMap .T{background:#3f7d33}.miniMap .w{background:#38bdf8}.miniMap .B{background:#f472b6}
+.statGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}.statGrid div{background:#dcfce7;border:2px solid #86c06c;border-radius:14px;padding:10px}.statGrid b{font-size:26px;display:block}
 #log b{color:#b45309}
 footer{height:26px;display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:800;color:#365314;padding-top:5px}
 .overlay{position:absolute;inset:0;background:#14532dcc;z-index:50;display:flex;align-items:center;justify-content:center}
@@ -93,7 +99,7 @@ footer{height:26px;display:flex;align-items:center;justify-content:space-between
 <button id="btnWater">💧 Water → Vine</button><button id="btnUndo">↩ Undo move</button>
 <button id="btnWait">Wait</button><button id="btnRestart">Restart mission</button>
 </div>
-<div class="card" id="log"></div>
+<div class="card" id="log"><div class="panelTitle">TURN ORDER · HEROES THEN PEST INTENT</div><div id="turnOrder"></div><div class="panelTitle" id="objectiveLabel">OBJECTIVE</div><div id="objectiveBar"><i></i></div><div id="logLines"></div></div>
 </aside></main>
 <footer><span id="counts"></span><span>Sunbeam moves each round → chase it · Red ! = pest intent · Thorn cover −1 dmg · Deterministic: forecast never lies</span></footer>
 <div id="toast" class="hidden"></div>
