@@ -22,7 +22,7 @@ function sfx(kind){
 }
 const logLines = [];
 function log(html){ logLines.unshift(html); if (logLines.length > 9) logLines.pop();
-  const el = $("log"); if (el) el.innerHTML = logLines.join("<br>"); }
+  const el = $("logLines"); if (el) el.innerHTML = logLines.join("<br>"); }
 let toastTimer = null;
 function toast(text){
   const t = $("toast"); t.textContent = text; t.classList.remove("hidden");
@@ -145,6 +145,14 @@ function updatePanel(){
       + `<br><b>${sel.skill}</b> (1 ☀): ${sel.skillDesc}`
       + (sel.pollinated ? "<br>🌸 Pollinated: +1 damage." : "") + (sel.wet ? "<br>💧 Wet: next hit +1." : "");
   }
+  const pestsAlive = S.units.filter(u=>u.kind==="pest"&&u.hp>0);
+  const totalPests = Math.max(1, MISSIONS[S.mission].pests.length);
+  const done = MISSIONS[S.mission].obj==="protect" ? Math.min(1,(S.round-1)/MISSIONS[S.mission].rounds) : 1-pestsAlive.length/totalPests;
+  $("objectiveLabel").textContent = MISSIONS[S.mission].obj==="protect" ? `OBJECTIVE · HOLD ${Math.min(S.round,MISSIONS[S.mission].rounds)}/${MISSIONS[S.mission].rounds} ROUNDS · BLOOM ${Math.max(0,S.bloom.hp)} HP` : `OBJECTIVE · PESTS DOWN ${totalPests-pestsAlive.length}/${totalPests} · BLOOM ${Math.max(0,S.bloom.hp)} HP`;
+  document.querySelector("#objectiveBar i").style.width = Math.round(done*100)+"%";
+  $("turnOrder").innerHTML = S.units.filter(u=>u.hp>0).map(u=>u.kind==="hero"
+    ? `<span class="chip ${u===sel?"sel":""} ${u.acted?"done":""}">${u.name.split(" ").pop()} ${u.hp}HP ☀${u.charge}</span>`
+    : `<span class="chip pest">${u.name} ${u.hp}HP !${u.dmg}→${u.intent?u.intent.name.split(" ").pop():"?"}</span>`).join("");
   const canAct = sel && !sel.acted && S.phase === "player" && !S.over;
   $("btnAtk").disabled = !canAct;
   $("btnSkill").disabled = !canAct || sel.charge < 1;
@@ -162,9 +170,10 @@ function hoverTile(x,y){
     const base = S.mode === "skill" ? (sel.id === "slinger" ? 4 : sel.id === "sprinkler" ? 2 : sel.dmg) : sel.dmg;
     const d = forecastDamage(sel, u, base);
     const counter = dist(sel,u) <= u.range && d < u.hp ? forecastDamage(u, sel) : 0;
-    setForecast(`${S.mode === "skill" ? sel.skill : "Attack"}: ${d} dmg${d >= u.hp ? " — KO! ☀" : ""}`
-      + `<small>${u.name} ${u.hp} HP${u.armor ? " · armor −1" : ""}${terrainAt(x,y) === "T" ? " · thorn cover −1" : ""}`
-      + `${counter ? ` · counterattack ${counter} dmg` : " · no counterattack"} · 100% hit, deterministic</small>`);
+    const lethal = d >= u.hp;
+    setForecast(`${lethal?'<span class="lethal">LETHAL</span> ':''}${S.mode === "skill" ? sel.skill : "Attack"} ${d} dmg · ${u.name} ${u.hp}→${Math.max(0,u.hp-d)} HP${lethal?" KO!":""}`
+      + `<small>${u.armor ? "armor −1 · " : ""}${terrainAt(x,y) === "T" ? "thorn cover −1 · " : ""}`
+      + `${counter ? `counter ${counter} dmg · ` : "no counter · "}${inSun(sel.x)?`☀ ${sel.name.split(" ").pop()} charges +1 next round · `:""}${inSun(u.x)?"☀ pest scorches −1 if it stays · ":""}100% hit</small>`);
   } else if (u && u.kind === "pest"){
     setForecast(`! ${u.name} plans to hit ${u.intent ? u.intent.name : "?"} for ${u.dmg}`
       + `<small>HP ${u.hp}/${u.maxHp} · Move ${u.move}${u.flying ? " · flies over vine walls" : ""}${u.armor ? " · armor −1" : ""}</small>`);
@@ -264,7 +273,8 @@ function setDifficulty(d){ if (S) S.difficulty = d; log("Difficulty: <b>" + d + 
 function showVictory(stars, standing){
   showOverlay(`<div class="panel"><h2>🌸 Mission Complete!</h2>
   <div class="bigStars">${"★".repeat(stars)}${"☆".repeat(3-stars)}</div>
-  <p>${MISSIONS[S.mission].name} cleared in <b>${S.round} rounds</b> · ${standing} gardeners standing · Mother Bloom ${Math.max(0,S.bloom.hp)} HP</p>
+  <div class="statGrid"><div><b>${S.round}</b>rounds</div><div><b>${Math.max(0,S.bloom.hp)}</b>Bloom HP</div><div><b>${standing}/4</b>gardeners up</div><div><b>${S.units.filter(u=>u.kind==="pest"&&u.hp<=0).length}</b>pests composted</div></div>
+  ${S.mission+1<MISSIONS.length?`<p><b>Next: ${MISSIONS[S.mission+1].name}</b> — ${MISSIONS[S.mission+1].brief}</p><div class="miniMap">${MISSIONS[S.mission+1].map.join("").split("").map(c=>`<i class="${c==="~"?"w":c}"></i>`).join("")}</div>`:""}
   <p>${S.mission + 1 < MISSIONS.length
     ? `<button onclick="hideOverlay();startMission(${S.mission+1})">Next mission ▶</button>`
     : `<b>You saved the whole greenhouse. The Queen's court is compost.</b>`}
@@ -326,15 +336,19 @@ window.autoPlayMission = autoPlayMission;
 window.__state = () => S;
 // Screenshot staging: ?shot=1..4 renders a real, staged moment of the game.
 function stageShot(n){
-  if (n === 4){ startMission(2); showMissions(); return; }
+  if (n === 4){ startMission(3); S.round=6; S.bloom.hp=11; S.units.filter(u=>u.kind==="pest").slice(0,3).forEach(u=>u.hp=0); log("🌸 The Bloom holds — vine walls, sun scorch and body-blocks did it."); render(); showVictory(3,4); return; }
   if (n === 1){
     startMission(2); S.round = 3; S.sun = 3; S.sunDir = 1;
     S.terrain[3][5] = "V"; S.vineHp[key(5,3)] = 3; S.terrain[2][5] = "s"; S.sprouts.push({x:5,y:2});
     const heroes = S.units.filter(u => u.kind === "hero");
     heroes[0].x = 3; heroes[0].y = 3; heroes[0].charge = 3;
     heroes[3].x = 4; heroes[3].y = 2;
-    computeIntents(); S.sel = heroes[0]; heroes[0].moved = false; S.mode = "move"; log("☀ Pip charges in the sunbeam — blue = walk, red = strike, vine wall blocks the slug, red ! marks pest intent.");
-    render(); return;
+    const moth=S.units.find(u=>u.type==="moth"); moth.x=7; moth.y=2; moth.hp=3;
+    heroes[3].charge=3; computeIntents(); S.sel = heroes[3]; heroes[3].moved=false; S.mode="move";
+    log("☀ Pip charges in the sunbeam — blue = walk, red = strike range.");
+    log("🎯 Sam has a <b>lethal forecast</b> on the moth: 3 dmg, no counter.");
+    log("🌿 Vine wall blocks the slug; red ! shows every pest intent.");
+    render(); hoverTile(7,2); return;
   }
   if (n === 2){
     startMission(0); const pip = S.units[0]; pip.x = 6; pip.y = 3; pip.charge = 2;
