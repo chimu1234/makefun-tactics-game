@@ -4,7 +4,7 @@
 ![rank](https://make.fun/badge/best-turn-based-tactics-game-20261213-1600/chimu1234/makefun-tactics-game/rank.svg)
 ![reward](https://make.fun/badge/best-turn-based-tactics-game-20261213-1600/chimu1234/makefun-tactics-game/reward.svg)
 
-Bounty: https://make.fun/bounty/best-turn-based-tactics-game-20261213-1600
+Bounty: [make.fun bounty](https://make.fun/bounty/best-turn-based-tactics-game-20261213-1600)
 
 A complete, original turn-based tactics game that plays offline in desktop
 Chrome from its own files — open `game/index.html`, no network, no build step.
